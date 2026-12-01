@@ -40,3 +40,9 @@ Switching to Let's Encrypt later does not require code changes.
 ## D-009 — Public repository, private infrastructure
 The repository is public. Server addresses, SSH details, host paths and secrets never enter it; docs use placeholders and the
 real values live in private notes and server-side env files.
+
+## D-010 — Projects are published at the editors' discretion
+Only title, slug and summary are required to publish a project; every other field is optional and empty fields are not rendered.
+Client name and external links default to visible (per-project switches turn them off, showing "Confidential client" / no
+links); the budget stays hidden unless switched on. This replaces the earlier "projects stay unpublished until verified" rule;
+testimonials, statistics, awards, client logos and team members still require verification. No project is ever seeded.

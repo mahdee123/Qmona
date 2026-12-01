@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Building2, CalendarDays, FolderOpen, Rocket } from "lucide-react";
 import type { GalleryItem, ProjectDetail, ProjectListItem } from "@/types";
 import { ButtonLink } from "@/components/ui/button";
@@ -31,7 +32,7 @@ function TextBlock({ title, body }: { title: string; body: string }) {
   );
 }
 
-export function ProjectDetailView({ project, related }: { project: ProjectDetail; related: ProjectListItem[] }) {
+export function ProjectDetailView({ project, related, contact }: { project: ProjectDetail; related: ProjectListItem[]; contact?: ReactNode }) {
   const gallery = project.gallery;
   const sideA = gallery.slice(0, 2);
   const sideB = gallery.slice(2, 4);
@@ -229,6 +230,8 @@ export function ProjectDetailView({ project, related }: { project: ProjectDetail
           </div>
         </SectionShell>
       )}
+
+      {contact}
     </article>
   );
 }

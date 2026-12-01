@@ -21,8 +21,11 @@ and `docs/progress.md`** — they record what is done, what is pending and the n
 - Never invent clients, logos, testimonials, statistics, awards, budgets, results, team members, legal status or revenue.
 - Confirmed facts: agency name, `qmonaagency@gmail.com`, the Dhaka (Banasree) address, the six service groups and the product
   capabilities listed in `docs/project-spec.md`.
-- Projects, pricing, testimonials, statistics/awards/client logos and team members stay **unpublished** until the agency verifies
+- Pricing, testimonials, statistics/awards/client logos and team members stay **unpublished** until the agency verifies
   them. The backend enforces verification for testimonials and credibility claims (see `cms.router.ts`).
+- Projects are published by the agency's editors at their discretion (only title, slug and summary are required; every other
+  field is optional). Client name and links show when filled in and can be switched off per project; the budget stays hidden
+  unless switched on. Never seed or invent projects in the code or seed data.
 - Do not reuse the design reference's copy, names, numbers or images.
 
 ## 3. Architecture

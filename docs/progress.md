@@ -83,3 +83,17 @@ partial updates, duplicate and honeypot inquiries, email failure and retry, CSV 
 
 ## Next action
 Owner: Cloudflare Full (strict), rotate the two credentials, sign in to `/admin`, change the generated password, add real content.
+
+## Work section aligned with the reference (2026-12-01) — local only, not committed or deployed
+- Project detail page (`/work/<slug>`) now ends with the contact form (pre-filled with the project, service and industry), after
+  the related projects, as on the reference. List page (`/work`) already had the pill filter, search and 2-column grid.
+- Projects are flexible to publish (decision D-010): only title, slug and summary are required; client name and links now default
+  to visible in the admin form (budget stays off); `AGENTS.md` section 2 and the admin note were reworded accordingly.
+- Seed data: the Work page gets testimonials (hidden until a verified testimonial exists, no sample content) and the FAQ for fresh
+  installs. The seed only fills pages without sections, so on the existing site add them once in Admin → Pages → Work.
+- Checks run: frontend typecheck, lint, 7 unit tests and production build pass; backend typecheck and seed tests pass.
+  Browser check on the dev database with 4 temporary sample projects (published through the admin API, with gallery images):
+  list shows all 4, the service pill filter and search narrow the list, detail pages render (also the minimal one with only
+  title/summary), the form is pre-filled, no console errors. The sample projects, images, sections and test admin were deleted.
+- Limits: not tested through the admin UI by hand (API used); desktop and one mobile screenshot only; no new automated test.
+- Next action: owner reviews locally, then commit/deploy; add the testimonials and FAQ sections to the live Work page in the admin.
