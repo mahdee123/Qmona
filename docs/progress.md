@@ -97,3 +97,9 @@ Owner: Cloudflare Full (strict), rotate the two credentials, sign in to `/admin`
   title/summary), the form is pre-filled, no console errors. The sample projects, images, sections and test admin were deleted.
 - Limits: not tested through the admin UI by hand (API used); desktop and one mobile screenshot only; no new automated test.
 - Next action: owner reviews locally, then commit/deploy; add the testimonials and FAQ sections to the live Work page in the admin.
+
+### Deployed 2026-12-01: release `33772d2` (Work section + flexible projects)
+Server updated with the runbook's update steps; both containers healthy. Checks: API health `healthy`/`connected`; `/`, `/work`, `/services`,
+`/contact`, `/admin/login` all 200 on qmona.com; the gateway health script shows every site OK. The live database still has no projects.
+Previous release for rollback: `b0ac5c9`. Owner to-do: add the Testimonials and FAQ sections to the Work page in the admin (optional),
+then upload the first real projects.
