@@ -58,6 +58,22 @@ services:
         condition: service_healthy
     networks: [proxy]
 
+  # The private dashboard on qmona.com/admin (reached through the web container).
+  admin:
+    build:
+      context: ./admin
+    image: qmona-admin:${QMONA_RELEASE:-local}
+    container_name: qmona-admin
+    restart: unless-stopped
+    init: true
+    # It holds no credentials: the browser talks to the API, which checks the session and role.
+    environment:
+      NODE_ENV: production
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks: [proxy]
+
   # The public website on qmona.com (static pages; the reverse proxy reaches it as qmona-web).
   web:
     build:

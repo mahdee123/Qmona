@@ -1,5 +1,7 @@
 import { Router } from "express";
 import type { Limiters } from "../app.js";
+import { analyticsManageRoutes } from "../modules/analytics/analytics.router.js";
+import { notificationRoutes } from "../modules/notifications/notifications.js";
 import { auditRouter } from "../modules/audit/audit.router.js";
 import { authRouter } from "../modules/auth/auth.router.js";
 import { blogManageRoutes, blogPublicRoutes } from "../modules/blog/blog.router.js";
@@ -44,6 +46,8 @@ export function apiRouter(limiters: Limiters): Router {
   blogManageRoutes(manage);
   cmsManageRoutes(manage);
   inquiriesManageRoutes(manage);
+  analyticsManageRoutes(manage);
+  notificationRoutes(manage);
   api.use("/manage", manage);
 
   return api;

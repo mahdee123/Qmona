@@ -3,6 +3,7 @@ import { env } from "../../config/env.js";
 import { logger } from "../../lib/logger.js";
 import type { Doc } from "../../lib/serialize.js";
 import { Inquiry } from "./inquiries.model.js";
+import { getSettings, leadRecipients } from "../analytics/settings.service.js";
 
 /**
  * Agency notification for new inquiries.
@@ -54,7 +55,7 @@ export function buildBody(i: Doc): string {
     ["Submitted from", i.source_page],
   ];
   const lines = rows.filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`);
-  const adminUrl = `${env.FRONTEND_URL.replace(/\/$/, "")}/admin/inquiries/${String(i._id)}`;
+  const adminUrl = `${env.FRONTEND_URL.replace(/\/$/, "")}/admin/leads/${String(i._id)}`;
   return `A new ${TYPE_LABEL[i.inquiry_type as keyof typeof TYPE_LABEL].toLowerCase()} was received on the Qmona website.\n\n${lines.join("\n")}\n\nMessage:\n${i.message}\n\nOpen in admin portal: ${adminUrl}\n`;
 }
 
@@ -66,9 +67,13 @@ export async function sendInquiryNotification(inquiryId: unknown): Promise<void>
   inquiry.notification_attempts += 1;
   inquiry.notification_last_attempt_at = now;
 
-  const recipients = env.INQUIRY_NOTIFICATION_EMAILS;
+  const settings = await getSettings();
+  const recipients = leadRecipients(settings);
   const mailer = getTransport();
-  if (!recipients.length) {
+  if (!settings.email_new_lead) {
+    inquiry.notification_status = "skipped";
+    inquiry.notification_error = "Email notifications are turned off in settings.";
+  } else if (!recipients.length) {
     inquiry.notification_status = "skipped";
     inquiry.notification_error = "No INQUIRY_NOTIFICATION_EMAILS configured.";
   } else if (!mailer) {
@@ -94,4 +99,15 @@ export async function sendInquiryNotification(inquiryId: unknown): Promise<void>
     }
   }
   await inquiry.save();
+}
+
+/** Plain alert email (traffic thresholds). Failures are logged and ignored. */
+export async function sendAlert(to: string[], subject: string, text: string): Promise<void> {
+  const mailer = getTransport();
+  if (!mailer || !to.length) return;
+  try {
+    await mailer.sendMail({ from: env.EMAIL_FROM, to, subject: `[Qmona] ${subject}`, text });
+  } catch (err) {
+    logger.warn("alert email failed", { error: err instanceof Error ? err.name : "unknown" });
+  }
 }

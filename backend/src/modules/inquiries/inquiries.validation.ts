@@ -36,6 +36,8 @@ export const publicInquirySchema = z.object({
   message: z.string().trim().min(10, "Please write at least 10 characters.").max(5000),
   privacy_acknowledged: z.literal(true, { message: "Please confirm you have read the privacy notice." }),
   source_page: opt(255),
+  /** The visitor switched analytics off: do not link this submission to any visit. */
+  analytics_opt_out: z.boolean().optional(),
   /** Honeypot: real visitors never fill this in. */
   hp_website: opt(200),
 });

@@ -171,7 +171,7 @@ async function form() {
     status.textContent = "Sending…";
     try {
       const { csrfToken } = await get("auth/csrf");
-      const body = { ...Object.fromEntries(new FormData(f)), inquiry_type: "contact", privacy_acknowledged: f.privacy_acknowledged.checked, source_page: location.pathname };
+      const body = { ...Object.fromEntries(new FormData(f)), inquiry_type: "contact", privacy_acknowledged: f.privacy_acknowledged.checked, source_page: location.pathname, analytics_opt_out: (() => { try { return localStorage.getItem("qm_consent") === "off"; } catch { return false; } })() };
       const r = await fetch("/api/v1/inquiries", { method: "POST", headers: { "content-type": "application/json", "x-csrftoken": csrfToken }, body: JSON.stringify(body) });
       const data = await r.json();
       if (!r.ok) throw new Error(Object.values(data.errors ?? {}).flat().join(" ") || data.detail);

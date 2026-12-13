@@ -3,8 +3,8 @@ import { Schema, model, type Types } from "mongoose";
 import { ref, timestamps } from "../../lib/schema.js";
 
 export const INQUIRY_TYPES = ["contact", "support"] as const;
-export const INQUIRY_STATUSES = ["new", "reviewing", "contacted", "qualified", "closed", "spam"] as const;
-export const OPEN_STATUSES = ["new", "reviewing", "contacted", "qualified"] as const;
+export const INQUIRY_STATUSES = ["new", "contacted", "in_discussion", "converted", "rejected", "spam"] as const;
+export const OPEN_STATUSES = ["new", "contacted", "in_discussion"] as const;
 export const NOTIFICATION_STATUSES = ["pending", "sent", "failed", "skipped"] as const;
 
 export interface InquiryAttrs {
@@ -30,6 +30,11 @@ export interface InquiryAttrs {
   message: string;
   privacy_acknowledged: boolean;
   source_page: string;
+  /** Set when the sender's visit could be linked to the lead. */
+  visitor_id: string;
+  session_id: Types.ObjectId | null;
+  landing_page: string;
+  referrer_source: string;
   is_read: boolean;
   is_archived: boolean;
   archived_at: Date | null;
@@ -73,6 +78,10 @@ const inquirySchema = new Schema<InquiryAttrs>(
     message: { type: String, required: true },
     privacy_acknowledged: { type: Boolean, default: false },
     source_page: { type: String, default: "/contact", maxlength: 255 },
+    visitor_id: { type: String, default: "", index: true },
+    session_id: { type: Schema.Types.ObjectId, default: null },
+    landing_page: { type: String, default: "", maxlength: 200 },
+    referrer_source: { type: String, default: "" },
     is_read: { type: Boolean, default: false, index: true },
     is_archived: { type: Boolean, default: false, index: true },
     archived_at: { type: Date, default: null },

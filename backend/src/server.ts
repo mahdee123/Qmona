@@ -2,10 +2,12 @@ import { createApp } from "./app.js";
 import { connectDatabase, disconnectDatabase } from "./config/database.js";
 import { env } from "./config/env.js";
 import { logger } from "./lib/logger.js";
+import { scheduleRetention } from "./modules/analytics/retention.js";
 
 async function main() {
   await connectDatabase();
   const app = createApp();
+  scheduleRetention();
   const server = app.listen(env.PORT, () => logger.info("api listening", { port: env.PORT, env: env.NODE_ENV }));
 
   // Graceful shutdown: stop accepting connections, let in-flight requests finish, close the database.

@@ -3,8 +3,8 @@ import { ApiError } from "../../errors/api-error.js";
 import { SESSION_COOKIE, clearSessionCookie, setCsrfCookie, setSessionCookie } from "../../lib/cookies.js";
 import { currentUser } from "../../middleware/auth.js";
 import { logAudit } from "../audit/audit.service.js";
-import { loginSchema } from "../user/user.validation.js";
-import { authenticate, serializeUser } from "../user/user.service.js";
+import { changePasswordSchema, loginSchema, profileSchema } from "../user/user.validation.js";
+import { authenticate, serializeUser, setUserPassword } from "../user/user.service.js";
 import { User } from "../user/user.model.js";
 import { createSession, destroySession, toAuthUser } from "./session.service.js";
 
@@ -52,4 +52,24 @@ export async function getMe(req: Request, res: Response) {
   const user = await User.findById(currentUser(req).id).lean();
   if (!user) throw ApiError.notAuthenticated();
   res.json(serializeUser(user));
+}
+
+/** A signed-in user edits their own name and email (never their role). */
+export async function patchMe(req: Request, res: Response) {
+  const changes = profileSchema.parse(req.body ?? {});
+  const user = await User.findById(currentUser(req).id);
+  if (!user) throw ApiError.notAuthenticated();
+  user.set(changes);
+  await user.save();
+  await logAudit({ req, action: "update", target_model: "User", target_id: String(user._id), details: { fields: Object.keys(changes).sort() } });
+  res.json(serializeUser(user.toObject()));
+}
+
+export async function postChangePassword(req: Request, res: Response) {
+  const me = currentUser(req);
+  const { current_password, password } = changePasswordSchema.parse(req.body ?? {});
+  if (!(await authenticate(me.email, current_password))) throw ApiError.fieldError("current_password", "Your current password is not correct.");
+  await setUserPassword(me.id, password, req.cookies?.[SESSION_COOKIE] as string | undefined);
+  await logAudit({ req, action: "update", target_model: "User", target_id: me.id, details: { password_changed: true } });
+  res.json({ detail: "Password updated." });
 }

@@ -30,6 +30,7 @@ and `docs/progress.md`** — they record what is done, what is pending and the n
 
 ## 3. Architecture
 
+- **Dashboard:** `admin/` (Next.js, served at `/admin`); the public site is `web01/`.
 - **Frontend:** Next.js 15 App Router, TypeScript strict, Tailwind CSS 4 (`frontend/`).
 - **Backend:** Node.js 22, Express 5, TypeScript strict, Mongoose, Zod, MongoDB Atlas (`backend/`). No other database.
 - API prefix `/api/v1/`. Public endpoints are read-only and published-only; management endpoints live under `/api/v1/manage/`
@@ -72,6 +73,7 @@ backend/tests/      Vitest + supertest against the Atlas *_test database
 ```bash
 cd backend  && npm run typecheck && npm test && npm run build      # tests need MONGODB_TEST_URI (database name ends in _test)
 cd frontend && npm run typecheck && npm run lint && npm test && npm run build
+cd admin    && npm run typecheck && npm run lint && npm run build   # dashboard; npm run dev serves :3000/admin
 cd frontend && E2E_ADMIN_PASSWORD=... npx playwright test          # needs the stack running locally
 cd backend  && npm run dev | seed | create-admin -- --email ... --username ...
 ```

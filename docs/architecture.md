@@ -26,6 +26,12 @@ Visitor / editor browser
   `Content-Security-Policy`. Their URLs use `MEDIA_PUBLIC_BASE_URL` (the public API origin); `MEDIA_ORIGINS` in the frontend
   allows that origin for `next/image` and is fixed at build time.
 
+## Current website and dashboard
+
+The diagram above describes the earlier Next.js website. qmona.com is now served by `qmona-web` (static pages in `web01/`),
+which forwards `/api` and `/media` to `qmona-backend` and `/admin` to `qmona-admin` (`admin/`). The pages report visits with
+`web01/public/track.js` to `POST /api/v1/collect` (see D-011).
+
 ## Backend
 
 | Concern | Where |

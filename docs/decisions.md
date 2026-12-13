@@ -46,3 +46,13 @@ Only title, slug and summary are required to publish a project; every other fiel
 Client name and external links default to visible (per-project switches turn them off, showing "Confidential client" / no
 links); the budget stays hidden unless switched on. This replaces the earlier "projects stay unpublished until verified" rule;
 testimonials, statistics, awards, client logos and team members still require verification. No project is ever seeded.
+
+## D-011 — Cookieless analytics until the visitor accepts
+Visits are counted without a cookie using a hash of a daily random salt, the address and the browser; the salt is deleted after
+two days, so those ids cannot be linked across days. Only "Accept" sets a first-party `qm_vid` cookie, which enables returning
+visitors and longer histories. Unique-visitor figures for cookieless traffic are therefore estimates and are labelled so.
+Location comes from Cloudflare's headers, so no address is sent to a third party and raw addresses are not kept in analytics.
+
+## D-012 — The dashboard is a separate app in `admin/`
+The public site became static (`web01/`), so the owner asked for a new dashboard: a Next.js app served at `qmona.com/admin`
+through the web container. The old `frontend/` admin is not extended. Content editing has not yet been rebuilt in the new app.

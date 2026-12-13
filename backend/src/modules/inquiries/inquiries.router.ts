@@ -10,6 +10,8 @@ import { User } from "../user/user.model.js";
 import { Inquiry, INQUIRY_STATUSES, submissionHash } from "./inquiries.model.js";
 import { buildInquiryFields, csvCell } from "./inquiries.service.js";
 import { sendInquiryNotification } from "./notifications.js";
+import { linkSubmission } from "../analytics/track.service.js";
+import { notify } from "../notifications/notifications.js";
 import { noteSchema, publicInquirySchema, statusSchema, updateInquirySchema } from "./inquiries.validation.js";
 
 const DUPLICATE_WINDOW_MS = 10 * 60_000;
@@ -43,7 +45,10 @@ export function inquiriesPublicRoutes(api: Router, limiter: import("express").Re
       ip_address: req.ip ?? "",
       user_agent: (req.get("user-agent") ?? "").slice(0, 500),
     });
+    const link = await linkSubmission(req, inquiry._id, input.analytics_opt_out === true);
+    if (link) await Inquiry.updateOne({ _id: inquiry._id }, { $set: link });
     res.status(201).json({ detail: "Thank you. We received your message.", reference: inquiry.reference, duplicate: false });
+    await notify({ type: "new_lead", title: `New ${inquiry.inquiry_type === "contact" ? "lead" : "support request"}: ${inquiry.full_name}`, link: `/leads/${String(inquiry._id)}` });
     // Saved and answered; email problems are recorded on the inquiry, never surfaced to the visitor.
     await sendInquiryNotification(inquiry._id).catch(() => undefined);
   });
@@ -58,6 +63,7 @@ const listItem = (i: Doc) => ({
   ...pick(i, ["reference", "inquiry_type", "full_name", "email", "company", "topic", "subject", "support_category"]),
   service_title: i.service?.title ?? null,
   industry_name: i.industry?.name ?? null,
+  referrer_source: i.referrer_source ?? "",
   status: i.status,
   is_read: i.is_read,
   is_archived: i.is_archived,
@@ -73,7 +79,7 @@ const detail = (i: Doc) => ({
   industry: i.industry?.name ? { name: i.industry.name, slug: i.industry.slug } : null,
   product_type: i.product_type?.name ? { name: i.product_type.name, slug: i.product_type.slug } : null,
   project_reference: i.project_reference?.title ? { title: i.project_reference.title, slug: i.project_reference.slug, id: sid(i.project_reference._id) } : null,
-  ...pick(i, ["project_reference_text", "estimated_budget", "estimated_timeline", "preferred_contact_method", "submitted_choices", "message", "privacy_acknowledged", "source_page", "is_read", "is_archived", "archived_at"]),
+  ...pick(i, ["project_reference_text", "estimated_budget", "estimated_timeline", "preferred_contact_method", "submitted_choices", "message", "privacy_acknowledged", "source_page", "visitor_id", "landing_page", "referrer_source", "is_read", "is_archived", "archived_at"]),
   assigned_to: userRef(i.assigned_to),
   ...pick(i, ["status", "notification_status", "notification_error", "notification_attempts", "notification_last_attempt_at", "notification_sent_at", "ip_address"]),
   notes: [...(i.notes ?? [])].sort((a: Doc, b: Doc) => +new Date(b.created_at) - +new Date(a.created_at)).map(noteOut),
@@ -106,7 +112,7 @@ const assignableFilter: QueryFilter<any> = { is_active: true, role: { $in: ["sup
 
 async function listFilter(req: Request): Promise<QueryFilter<any>> { // eslint-disable-line @typescript-eslint/no-explicit-any
   const clauses: QueryFilter<any>[] = []; // eslint-disable-line @typescript-eslint/no-explicit-any
-  for (const f of ["inquiry_type", "status", "notification_status"] as const) {
+  for (const f of ["inquiry_type", "status", "notification_status", "topic", "referrer_source"] as const) {
     const v = qs(req, f);
     if (v) clauses.push({ [f]: v });
   }
@@ -178,7 +184,7 @@ export function inquiriesManageRoutes(manage: Router) {
     const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, "").replace(/^(\d{8})(\d{4})$/, "$1-$2");
     res.setHeader("Content-Type", "text/csv; charset=utf-8");
     res.setHeader("Content-Disposition", `attachment; filename="qmona-inquiries-${stamp}.csv"`);
-    const header = ["Reference", "Received", "Type", "Status", "Name", "Email", "Phone", "Company", "Topic", "Subject", "Issue category", "Service", "Industry", "Product type", "Project", "Budget", "Timeline", "Preferred contact", "Message", "Assigned to", "Archived", "Notification"];
+    const header = ["Reference", "Received", "Type", "Status", "Name", "Email", "Phone", "Company", "Topic", "Subject", "Issue category", "Service", "Industry", "Product type", "Project", "Budget", "Timeline", "Preferred contact", "Message", "Assigned to", "Archived", "Notification", "Source", "Landing page", "Visitor ID"];
     const lines = [header.map(csvCell).join(",")];
     for (const i of docs as Doc[]) {
       lines.push(
@@ -187,6 +193,7 @@ export function inquiriesManageRoutes(manage: Router) {
           i.full_name, i.email, `${i.phone_country_code} ${i.phone}`.trim(), i.company, i.topic, i.subject, i.support_category,
           i.service?.title ?? "", i.industry?.name ?? "", i.product_type?.name ?? "", i.project_reference?.title ?? i.project_reference_text,
           i.estimated_budget, i.estimated_timeline, i.preferred_contact_method, i.message, userRef(i.assigned_to)?.email ?? "", i.is_archived ? "yes" : "no", i.notification_status,
+          i.referrer_source, i.landing_page, i.visitor_id,
         ].map(csvCell).join(","),
       );
     }
@@ -251,6 +258,7 @@ export function inquiriesManageRoutes(manage: Router) {
       inquiry.status_history.push({ from_status: old, to_status: status, changed_by: new Types.ObjectId(currentUser(req).id), comment: comment ?? "", created_at: new Date() } as never);
       await inquiry.save();
       await logAudit({ req, action: "status_change", target_model: "Inquiry", target_id: String(inquiry._id), details: { from: old, to: status } });
+      await notify({ type: "lead_status", title: `${inquiry.full_name}: ${old.replace("_", " ")} → ${status.replace("_", " ")}`, link: `/leads/${String(inquiry._id)}` });
     }
     res.json(await loadDetail(inquiry._id));
   });

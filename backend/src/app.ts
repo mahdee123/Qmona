@@ -8,6 +8,7 @@ import { logger } from "./lib/logger.js";
 import { csrfProtection } from "./middleware/csrf.js";
 import { createLimiters, defaultLimits, type Limits } from "./middleware/rate-limit.js";
 import { loadSession } from "./middleware/session.js";
+import { collectRouter } from "./modules/analytics/collect.router.js";
 import { uploadRoot } from "./modules/media/media.service.js";
 import { apiRouter } from "./routes/index.js";
 
@@ -63,8 +64,11 @@ export function createApp(options: AppOptions = {}): Express {
     next();
   });
 
-  app.use(express.json({ limit: "1mb" }));
   app.use(cookieParser());
+  // Website analytics: mounted before CSRF (sendBeacon cannot send the header); it checks the Origin itself and has its own
+  // small body limit and rate limit.
+  app.use("/api/v1/collect", limiters.collect, collectRouter());
+  app.use(express.json({ limit: "1mb" }));
   app.use("/api/v1", limiters.api, loadSession, csrfProtection, apiRouter(limiters));
 
   app.use(notFoundHandler);

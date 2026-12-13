@@ -485,3 +485,10 @@ body.open .wa{display:none}
 /* official WhatsApp logo in its own green */
 .wa svg{color:#25d366;width:34px;height:34px}
 @media (max-width:760px){.wa svg{width:30px;height:30px}}
+
+/* Cookie choice */
+.consent { position: fixed; z-index: 90; left: 16px; bottom: 16px; width: min(440px, calc(100% - 32px)); padding: 18px; border-radius: 16px; background: #fff; color: #12080b; border: 1px solid #0000001f; box-shadow: 0 16px 50px #0000002e; font-size: 14px; line-height: 1.5; }
+.consent p { margin: 0 0 12px; }
+.consent a { text-decoration: underline; }
+.consent div { display: flex; flex-wrap: wrap; gap: 8px; }
+.consent .btn { cursor: pointer; font-size: 13px; }

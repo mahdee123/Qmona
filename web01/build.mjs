@@ -97,6 +97,7 @@ for (const [name, [title, main]] of Object.entries(pages)) {
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&display=swap">
 <link rel="stylesheet" href="/styles.css">
 <script src="/app.js" defer></script>
+<script src="/track.js" defer></script>
 </head>
 <body class="p-${name}">
 <p class="notch">Available for new projects</p>
@@ -108,7 +109,7 @@ for (const [name, [title, main]] of Object.entries(pages)) {
 <p class="foot-lead">Stay connected with us</p>
 <form class="foot-form" id="foot-form"><input type="email" name="email" required placeholder="Enter your email…" aria-label="Your email"><button aria-label="Continue to the contact form">→</button></form></div>
 <ul class="foot-links">${links.map(([href, label]) => `<li><a href="${href}"><span data-t="${label}">${label}</span></a></li>`).join("")}</ul>
-<ul class="foot-links">${[["/contact", "Start a project"], ["/#faqs", "FAQs"], ["mailto:" + EMAIL, "Email us"], ["/legal?s=privacy", "Privacy policy"], ["https://qmona.com", "qmona.com"]].map(([href, label]) => `<li><a href="${href}"><span data-t="${label}">${label}</span></a></li>`).join("")}</ul>
+<ul class="foot-links">${[["/contact", "Start a project"], ["/#faqs", "FAQs"], ["mailto:" + EMAIL, "Email us"], ["/legal?s=privacy", "Privacy policy"], ["#cookies", "Cookie settings"], ["https://qmona.com", "qmona.com"]].map(([href, label]) => `<li><a href="${href}"><span data-t="${label}">${label}</span></a></li>`).join("")}</ul>
 <div class="foot-contact"><p>${ADDRESS}</p><a class="foot-mail" href="mailto:${EMAIL}">${EMAIL}</a></div>
 <div class="foot-social" id="foot-socials"><a href="mailto:${EMAIL}" aria-label="Email us" title="Email us"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.500 6.500 8.500-6.500"/></svg></a><a href="https://qmona.com" aria-label="qmona.com" title="qmona.com"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></a></div>
 <p class="copy">Copyright © Qmona Agency ${new Date().getFullYear()}</p><p class="foot-end">Based in Dhaka, Bangladesh</p></footer>

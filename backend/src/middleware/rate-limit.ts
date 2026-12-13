@@ -8,12 +8,15 @@ export interface Limits {
   login: number;
   /** Contact/support submissions per hour per client. */
   inquiryPerHour: number;
+  /** Analytics beacons per minute per client. */
+  collectPerMin: number;
 }
 
 export const defaultLimits: Limits = {
   anonPerMin: env.THROTTLE_ANON_PER_MIN,
   login: env.THROTTLE_LOGIN,
   inquiryPerHour: env.THROTTLE_INQUIRY,
+  collectPerMin: 120,
 };
 
 function limiter(windowMs: number, limit: number, scope: string): RateLimitRequestHandler {
@@ -39,5 +42,6 @@ export function createLimiters(limits: Limits) {
     api: limiter(60_000, limits.anonPerMin, "api"),
     login: limiter(60_000, limits.login, "login"),
     inquiry: limiter(3_600_000, limits.inquiryPerHour, "inquiry"),
+    collect: limiter(60_000, limits.collectPerMin, "collect"),
   };
 }

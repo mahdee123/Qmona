@@ -23,8 +23,16 @@ server {
         proxy_set_header X-Forwarded-Proto https;
     }
 
+    # The private dashboard (its own container).
+    location ~ ^/admin(/|$) {
+        set $admin http://${ADMIN_UPSTREAM};
+        proxy_pass $admin;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto https;
+    }
+
     # Addresses of the previous website.
-    location ~ ^/admin                         { return 404; }
     location ~ ^/work/?$                       { return 301 /projects; }
     location ~ ^/work/([a-z0-9-]+)/?$          { return 301 /project?s=$1; }
     location ~ ^/services/([a-z0-9-]+)/?$      { return 301 /service?s=$1; }

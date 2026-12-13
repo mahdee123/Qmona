@@ -29,3 +29,14 @@ export const loginSchema = z.object({
   username_or_email: z.string().trim().min(1, "This field is required.").max(254),
   password: z.string().min(1, "This field is required.").max(256),
 });
+
+export const profileSchema = z.object({
+  email: email.optional(),
+  first_name: text(150).optional(),
+  last_name: text(150).optional(),
+});
+
+export const changePasswordSchema = z.object({
+  current_password: z.string().min(1, "This field is required.").max(256),
+  password: z.string().min(10, "Password must be at least 10 characters.").max(256),
+});

@@ -122,3 +122,20 @@ Checks: public pages and redirects on qmona.com, `/admin` 404, API health, nine 
 broken images), one labelled test enquiry accepted (email delivery to be confirmed by the owner), gateway health script all OK.
 The old `frontend` container is left running for rollback; reinstall the previous gateway config (kept on the server) to return to it.
 Owner to-do: confirm the test email, delete the test enquiry when the new panel exists, sort out the template licence.
+
+## Analytics and lead dashboard (2026-12-13) — local only, not committed or deployed
+- Backend: visit collection (`/collect`), analytics, reports (CSV), notifications, settings, retention job, self-service profile
+  and password, enquiries linked to visits, new lead statuses, `migrate:lead-status` script.
+- Website: `web01/public/track.js`, cookie choice banner and "Cookie settings" footer link; nginx forwards `/admin`.
+- New app `admin/` (compose service `admin`): overview, visitors, locations with map, projects, pages, sources, leads, reports, settings.
+- Checks run: backend typecheck, build, 83 tests pass; admin typecheck, lint, build pass. Local end-to-end in headless Chromium:
+  browse, accept, send the form, then the lead shows source, location fields and the page-by-page journey; all screens load with
+  no errors; click, form-start and time-on-page events recorded.
+- Not checked: Docker images and `nginx -t` (Docker was not running locally); Cloudflare location headers (only simulated in
+  tests); anything on the server.
+- Limits: no content editing in the new app yet; no phone link on the site, so phone clicks stay empty; the public form has no
+  phone or budget field.
+- To release: commit, then on the server check out, `docker compose ... up -d --build`, run `migrate:lead-status:prod`
+  (dry run first, then `--apply`). No gateway change. Owner: enable Cloudflare "Add visitor location headers", approve
+  `docs/privacy-analytics-draft.md` and add it to the Privacy page, confirm the admin account.
+- Next action: owner reviews locally, then approves commit and deployment.
