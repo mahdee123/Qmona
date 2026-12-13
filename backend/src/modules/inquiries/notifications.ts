@@ -55,7 +55,8 @@ export function buildBody(i: Doc): string {
     ["Submitted from", i.source_page],
   ];
   const lines = rows.filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`);
-  const adminUrl = `${env.FRONTEND_URL.replace(/\/$/, "")}/admin/leads/${String(i._id)}`;
+  // FRONTEND_URL may be an internal container address; the first allowed origin is the public site.
+  const adminUrl = `${(env.CORS_ALLOWED_ORIGINS[0] ?? env.FRONTEND_URL).replace(/\/$/, "")}/admin/leads/${String(i._id)}`;
   return `A new ${TYPE_LABEL[i.inquiry_type as keyof typeof TYPE_LABEL].toLowerCase()} was received on the Qmona website.\n\n${lines.join("\n")}\n\nMessage:\n${i.message}\n\nOpen in admin portal: ${adminUrl}\n`;
 }
 
