@@ -139,3 +139,12 @@ Owner to-do: confirm the test email, delete the test enquiry when the new panel 
   (dry run first, then `--apply`). No gateway change. Owner: enable Cloudflare "Add visitor location headers", approve
   `docs/privacy-analytics-draft.md` and add it to the Privacy page, confirm the admin account.
 - Next action: owner reviews locally, then approves commit and deployment.
+
+### Deployed 2026-12-13: release `9cfd4a0` (visitor analytics and lead dashboard)
+Backend, web and the new `qmona-admin` container built and started on the server; the old `frontend` container is left running.
+Lead-status migration: nothing to convert. Checks: all containers up and backend healthy, `nginx -t` passed, gateway health
+script all OK; public pages and `/admin/login` load on qmona.com; the analytics API refuses anonymous requests. A temporary test
+visit recorded country and browser correctly and was deleted. City and region are not supplied yet (Cloudflare setting). No test
+enquiry was sent. Noticed, not from this release: project cards log a cross-origin canvas error, so their colour tint is skipped.
+Rollback: previous release `8456df0`; previous images are tagged `pre-analytics` on the server.
+Owner to-do: enable Cloudflare "Add visitor location headers"; approve the privacy wording and add it to the Privacy page.
