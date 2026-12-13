@@ -467,3 +467,21 @@ body{font-size:16px;font-weight:400}
 /* room for the larger titles, and even lines when one has to wrap */
 .head h2{text-wrap:balance;hyphens:none}
 @media (min-width:761px){.head:has(h2){max-width:1140px}.blog-head .head,.svc-included .head,.work-head .head{max-width:none}}
+/* WhatsApp chat button, bottom left; stays under the open menu */
+.wa{position:fixed;z-index:15;right:max(20px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:#25d366;color:#fff;box-shadow:0 8px 24px #12080b40;transition:transform .3s}
+.wa:hover,.wa:focus-visible{color:#fff;transform:scale(1.1)}
+body.open .wa{display:none}
+@media (max-width:760px){.wa{right:14px;bottom:14px;width:50px;height:50px}}
+/* WhatsApp button as a labelled pill */
+.wa{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:auto;height:54px;padding:0 24px 0 20px;border-radius:40px;background:#1faa53;font-size:1rem;font-weight:600;white-space:nowrap}
+.wa:hover,.wa:focus-visible{transform:translateY(-3px);background:#178a43}
+@media (max-width:760px){.wa{width:auto;height:48px;padding:0 18px 0 16px;font-size:.9rem}}
+/* WhatsApp button: glass white, green outline, brand-red icon, black label */
+.wa,.wa:hover,.wa:focus-visible{color:#0b0710;background:#ffffffc4;border:2px solid #25d366;-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%)}
+.wa{height:62px;gap:12px;padding:8px 28px 8px 20px}
+.wa svg{color:var(--accent);width:30px;height:30px;flex:none}
+.wa:hover,.wa:focus-visible{background:#fffffff0}
+@media (max-width:760px){.wa{height:54px;gap:10px;padding:6px 20px 6px 14px}.wa svg{width:26px;height:26px}}
+/* official WhatsApp logo in its own green */
+.wa svg{color:#25d366;width:34px;height:34px}
+@media (max-width:760px){.wa svg{width:30px;height:30px}}
