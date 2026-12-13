@@ -115,3 +115,10 @@ then upload the first real projects.
 - To deploy: commit and push, check out the release on the server, `docker compose ... up -d --build`, install
   `deploy/gateway/qmona.conf`, reload the gateway. Rollback: reinstall the previous `qmona.conf` and reload (keep `frontend` running).
 - Next action: owner approves commit and deployment.
+
+### Deployed 2026-12-13: release `47ebbd4` (new public website on qmona.com)
+The `web` container was built and checked on the server before the reverse proxy was switched; backend and database untouched.
+Checks: public pages and redirects on qmona.com, `/admin` 404, API health, nine pages in a headless browser (no console errors or
+broken images), one labelled test enquiry accepted (email delivery to be confirmed by the owner), gateway health script all OK.
+The old `frontend` container is left running for rollback; reinstall the previous gateway config (kept on the server) to return to it.
+Owner to-do: confirm the test email, delete the test enquiry when the new panel exists, sort out the template licence.
