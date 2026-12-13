@@ -103,3 +103,15 @@ Server updated with the runbook's update steps; both containers healthy. Checks:
 `/contact`, `/admin/login` all 200 on qmona.com; the gateway health script shows every site OK. The live database still has no projects.
 Previous release for rollback: `b0ac5c9`. Owner to-do: add the Testimonials and FAQ sections to the Work page in the admin (optional),
 then upload the first real projects.
+
+### New public website (`web01/`) prepared for qmona.com (2026-12-13) — local only, not committed or deployed
+- Static site in `web01/`, served by a new `web` service (nginx) that forwards `/api` and `/media` to the backend. The reverse
+  proxy config now points qmona.com at it. `/admin` returns 404 there; the admin code is kept (owner will build a new panel).
+  Old addresses (`/work`, `/services/<slug>`, `/blog/<slug>`, `/privacy`, `/terms`) redirect.
+- Checks run: image build, `nginx -t`, status codes and redirects, five pages in a headless browser against the local backend
+  (no console errors, no broken images). Not tested: a real form submission, the gateway config, anything on the server.
+- Limits: page text and the new project images are in the code, not the admin; content renders in the browser (weaker search
+  indexing than the Next.js site). The design closely follows a paid third-party template: owner was advised to license or change it.
+- To deploy: commit and push, check out the release on the server, `docker compose ... up -d --build`, install
+  `deploy/gateway/qmona.conf`, reload the gateway. Rollback: reinstall the previous `qmona.conf` and reload (keep `frontend` running).
+- Next action: owner approves commit and deployment.

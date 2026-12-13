@@ -58,6 +58,18 @@ services:
         condition: service_healthy
     networks: [proxy]
 
+  # The public website on qmona.com (static pages; the reverse proxy reaches it as qmona-web).
+  web:
+    build:
+      context: ./web01
+    image: qmona-web:${QMONA_RELEASE:-local}
+    container_name: qmona-web
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks: [proxy]
+
 networks:
   proxy:
     # Shared with the reverse proxy; created once on the server and never removed by this project.

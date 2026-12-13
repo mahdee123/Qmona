@@ -1,0 +1,118 @@
+// Writes the HTML pages from one shared shell: node build.mjs
+import { writeFile } from "node:fs/promises";
+
+const EMAIL = "qmonaagency@gmail.com";
+const ADDRESS = "House #2, Block #K (Main Road), South Banasree, Dhaka 1219, Bangladesh";
+
+const head = (label, title, lead = "") => `<header class="head reveal"><p class="label">${label}</p><h2>${title}</h2>${lead ? `<p class="lead">${lead}</p>` : ""}</header>`;
+
+const feed = (id, label, title, attrs = "") => `<section class="wrap" hidden>${head(label, title)}<div id="${id}" ${attrs}></div></section>`;
+const stats = `<div class="grid3 stats" id="stats"></div>`;
+const pricing = feed("pricing", "Pricing", "Plans", 'class="grid3"');
+const blogPage = `<section class="blog-hero"><h1>Ideas and notes on building digital products</h1><p>What we learn while designing and building websites, software, mobile apps and AI products.</p><div id="post-feature"></div></section>
+<section class="wrap blog-sec blog-browse" hidden><div class="blog-head"><header class="head reveal"><p class="label">Our blogs &amp; insights</p><h2>Browse All Blogs</h2></header></div><div id="posts" class="blog-grid even" data-limit="100"></div></section>`;
+const blog = (limit) => `<section class="wrap blog-sec" hidden><div class="blog-head">${head("Blogs &amp; Articles", "Our Latest Blogs")}${limit < 10 ? `<a class="blog-all" href="/blog">View all blogs <span>↗</span></a>` : ""}</div><div id="posts" class="blog-grid" data-limit="${limit}"></div></section>`;
+const faqs = `<section class="wrap faq-section" hidden>${head("FAQs", "Frequently Asked Questions", "Quick answers about how we work, what we build and how to get started.")}<div id="faqs"></div></section>`;
+const detail = (kind) => `<article class="wrap detail" id="detail" data-kind="${kind}"><p class="empty">Loading…</p></article>`;
+
+const hero = `<section class="hero dark">
+  <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+  <p class="intro">We design and build websites, software, mobile apps and AI products for startups and growing businesses.</p>
+  <h1><span>Ideas, shaped into</span><span>working products</span></h1>
+  <div class="tags"><p>What we do</p><ul id="hero-tags"></ul></div>
+</section>
+<div class="marquee" aria-hidden="true"><div id="marquee"></div></div>`;
+
+const about = `<section class="about"><div class="wrap">
+  <div class="about-top reveal">
+    <p class="about-label"><b>01</b>About Qmona</p>
+    <div><h2>We design and build websites, software, mobile apps and AI products for startups and growing businesses.</h2>
+    <p>A Dhaka-based team working with local and international clients.</p></div>
+  </div>
+  <div class="stats" id="stats"></div>
+</div></section>`;
+
+const why = `<section class="wrap">${head("Why Qmona", "Why Work With Us")}
+  <div class="grid3">
+    <article class="card reveal"><h3>Scope first</h3><p>We agree on goals, priorities and a realistic plan before building.</p></article>
+    <article class="card reveal"><h3>Regular demos</h3><p>We build in short iterations, so you see progress and can steer it.</p></article>
+    <article class="card reveal"><h3>Clean hand-over</h3><p>Documentation and hand-over are part of the work, so your team can carry on.</p></article>
+  </div></section>`;
+
+const work = (limit) => `<section class="wrap">${head("Featured Projects", "Our Recent Work", "A look at the products we have designed and the problems they set out to solve.")}
+  <div class="stack" id="projects" data-limit="${limit}"></div>
+  ${limit ? `<p class="center"><a class="btn" href="/projects">All projects</a></p>` : ""}</section>`;
+
+const services = `<section class="dark"><div class="wrap">${head("Our Services", "Services We Provide")}<div id="services"></div></div></section>`;
+
+const process_ = `<section class="wrap proc">${head("Our Process", "From Idea To Launch", "How we take your idea from first call to launch, one clear stage at a time.")}<div class="proc-grid"><div class="proc-media" aria-hidden="true"></div><ol class="proc-steps" id="process"></ol></div></section>`;
+
+const contact = `<section class="contact-hero">
+  <h1>Let’s work together!</h1>
+  <p>A new product, a redesign or just a question: tell us what you need and we will reply by email.</p>
+  <div class="split sheet">
+    <aside><img src="/logo-full.svg" alt="Qmona" width="120"><h2>Let’s Work Together!</h2><img class="sheet-art" src="/work/menza.png" alt="Menza app screens, a Qmona concept"></aside>
+    <form id="form">
+      <label>Full name *<input name="full_name" required minlength="2" autocomplete="name" placeholder="Your name"></label>
+      <label>Company name<input name="company" autocomplete="organization" placeholder="Company name"></label>
+      <label class="full">Email *<input name="email" type="email" required autocomplete="email" placeholder="you@example.com"></label>
+      <label class="full">How can we help? *<select name="topic" data-options="inquiry_topic" required></select></label>
+      <label class="full">Message *<textarea name="message" rows="4" required minlength="10" placeholder="Leave us a message…"></textarea></label>
+      <label class="full check"><input type="checkbox" name="privacy_acknowledged" required><span>I have read the <a href="/legal?s=privacy" target="_blank" rel="noopener">privacy notice</a>.</span></label>
+      <input name="hp_website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
+      <p class="full"><button class="btn solid">Send message ↗</button></p>
+      <p class="full" id="status" role="status"></p>
+    </form>
+  </div>` + `</section>`;
+
+const band = `<section class="cta dark">${head("Contact Us", "Have Any Project Idea?", "Tell us what you want to build and we will reply by email.")}
+  <a class="band" href="/contact" aria-label="Start a project"><div>${"<span>Start a project</span><span>${EMAIL}</span>".replace("${EMAIL}", EMAIL).repeat(3)}</div></a></section>`;
+
+const pages = {
+  index: ["Qmona — Design & Software Studio", hero + about + work(4) + services + process_ + blog(2) + faqs + band],
+  about: ["About — Qmona", about + process_ + band],
+  services: ["Services — Qmona", services + process_ + faqs + band],
+  projects: ["Projects — Qmona", work(0) + band],
+  contact: ["Contact — Qmona", contact + faqs],
+  blog: ["Blog — Qmona", blogPage + band],
+  service: ["Service — Qmona", detail("services") + band],
+  project: ["Project — Qmona", detail("projects") + band],
+  post: ["Article — Qmona", detail("blog/posts") + band],
+  legal: ["Legal — Qmona", detail("legal")],
+  404: ["Page not found — Qmona", `<section class="wrap">${head("404", "Page not found")}<p class="center"><a class="btn" href="/">Back to home</a></p></section>`],
+};
+
+const links = [["/", "Home"], ["/about", "About"], ["/services", "Services"], ["/projects", "Projects"], ["/blog", "Blog"], ["/contact", "Contact"]];
+
+for (const [name, [title, main]] of Object.entries(pages)) {
+  await writeFile(new URL(`public/${name}.html`, import.meta.url), `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${title}</title>
+<link rel="icon" href="/logo-icon.svg">
+<meta name="description" content="Qmona Agency designs and builds websites, software, mobile apps and AI products.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&display=swap">
+<link rel="stylesheet" href="/styles.css">
+<script src="/app.js" defer></script>
+</head>
+<body class="p-${name}">
+<p class="notch">Available for new projects</p>
+<div class="top"><p>Dhaka, Bangladesh<br><time id="clock"></time></p><a class="logo" href="/" aria-label="Qmona home"><img class="l1" src="/logo-full.svg" alt="Qmona" width="140"><img class="l2" src="/logo-full-dark.svg" alt="Qmona" width="140"></a>
+  <button id="menu-btn" aria-expanded="false" aria-controls="menu" aria-label="Menu"><i></i><i></i></button></div>
+<nav id="menu"><ul>${links.map(([href, label]) => `<li><a href="${href}">${label}</a></li>`).join("")}</ul><div class="menu-foot"><a class="menu-mail" href="mailto:${EMAIL}">${EMAIL}</a><div id="socials"></div></div></nav>
+<main>${main}</main>
+<footer class="wrap site-foot"><div class="foot-brand"><a class="logo" href="/" aria-label="Qmona home"><img class="l1" src="/logo-full.svg" alt="Qmona" width="360"></a>
+<p class="foot-lead">Stay connected with us</p>
+<form class="foot-form" id="foot-form"><input type="email" name="email" required placeholder="Enter your email…" aria-label="Your email"><button aria-label="Continue to the contact form">→</button></form></div>
+<ul class="foot-links">${links.map(([href, label]) => `<li><a href="${href}"><span data-t="${label}">${label}</span></a></li>`).join("")}</ul>
+<ul class="foot-links">${[["/contact", "Start a project"], ["/#faqs", "FAQs"], ["mailto:" + EMAIL, "Email us"], ["/legal?s=privacy", "Privacy policy"], ["https://qmona.com", "qmona.com"]].map(([href, label]) => `<li><a href="${href}"><span data-t="${label}">${label}</span></a></li>`).join("")}</ul>
+<div class="foot-contact"><p>${ADDRESS}</p><a class="foot-mail" href="mailto:${EMAIL}">${EMAIL}</a></div>
+<div class="foot-social" id="foot-socials"><a href="mailto:${EMAIL}" aria-label="Email us" title="Email us"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.500 6.500 8.500-6.500"/></svg></a><a href="https://qmona.com" aria-label="qmona.com" title="qmona.com"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></a></div>
+<p class="copy">Copyright © Qmona Agency ${new Date().getFullYear()}</p><p class="foot-end">Based in Dhaka, Bangladesh</p></footer>
+</body>
+</html>
+`);
+}
