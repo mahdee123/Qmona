@@ -148,3 +148,14 @@ visit recorded country and browser correctly and was deleted. City and region ar
 enquiry was sent. Noticed, not from this release: project cards log a cross-origin canvas error, so their colour tint is skipped.
 Rollback: previous release `8456df0`; previous images are tagged `pre-analytics` on the server.
 Owner to-do: enable Cloudflare "Add visitor location headers"; approve the privacy wording and add it to the Privacy page.
+
+### Deployed 2026-12-23: releases `d3b1698` and `b250b67` (website only; only the `web` container was rebuilt)
+- `d3b1698`: the Repliqer site script was added to the head of every public page, after `app.js` and `track.js` (nothing removed).
+  Checked: the script appears once on `/`, `/contact` and `/projects`. Not verified: that Repliqer itself receives data.
+- `b250b67`: smooth scrolling (Lenis, self-hosted `lenis.min.js`, desktop mouse only), word-by-word heading and intro reveals,
+  and a count-up for stats already on the page (`motion.js` plus styles at the end of `styles.css`). Skipped when the visitor prefers
+  reduced motion. Checked: local headless browser on the home page (words split and animate, layout intact); on the server the
+  container is up, the gateway health script is OK, `/`, `/contact`, `/motion.js` and `/lenis.min.js` return 200.
+  Not verified: the live site in a browser, the count-up (no stats data locally), and the API-backed sections with real content.
+- Blog: the live API returns 0 published posts, so the Blog page shows no posts until one is published.
+Rollback: previous release `9cfd4a0`/`d3b1698` (checkout the commit and rebuild `web`).
