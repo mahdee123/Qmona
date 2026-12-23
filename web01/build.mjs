@@ -96,7 +96,9 @@ for (const [name, [title, main]] of Object.entries(pages)) {
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&display=swap">
 <link rel="stylesheet" href="/styles.css">
+<script src="/lenis.min.js" defer></script>
 <script src="/app.js" defer></script>
+<script src="/motion.js" defer></script>
 <script src="/track.js" defer></script>
 <script src="https://go.repliqer.com/t/w/site.js" data-site="vghjPz3E6zoiyv0al5UtS-3_faNQ44ZW" data-cfasync="false" async></script>
 </head>

@@ -492,3 +492,7 @@ body.open .wa{display:none}
 .consent a { text-decoration: underline; }
 .consent div { display: flex; flex-wrap: wrap; gap: 8px; }
 .consent .btn { cursor: pointer; font-size: 13px; }
+/* Text reveal: words rise out of a mask (set up by motion.js, only when motion is allowed) */
+.motion .mo-split .mo-w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.14em;margin-bottom:-.14em}
+.motion .mo-split .mo-w>i{display:inline-block;font-style:normal;transform:translateY(110%);transition:transform .9s cubic-bezier(.2,.7,.1,1);transition-delay:calc(min(var(--i),24)*45ms)}
+.motion .mo-split.in .mo-w>i{transform:none}
