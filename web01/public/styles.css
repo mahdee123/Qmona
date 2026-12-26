@@ -496,3 +496,18 @@ body.open .wa{display:none}
 .motion .mo-split .mo-w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.14em;margin-bottom:-.14em}
 .motion .mo-split .mo-w>i{display:inline-block;font-style:normal;transform:translateY(110%);transition:transform .9s cubic-bezier(.2,.7,.1,1);transition-delay:calc(min(var(--i),24)*45ms)}
 .motion .mo-split.in .mo-w>i{transform:none}
+/* Free-website offer: slim banner under the hero and a pop-up on the home page. Change --offer-blue to recolour both. */
+:root{--offer-blue:#6b6f7a}
+.offer-wrap{width:min(1180px,100% - 40px);margin:clamp(40px,6vw,80px) auto 0}
+.offer{display:flex;align-items:center;justify-content:space-between;gap:28px;padding:clamp(20px,3vw,30px) clamp(22px,4vw,44px);border-radius:24px;color:var(--ink);background:color-mix(in srgb,var(--offer-blue) 20%,transparent)}
+.offer .label,.offer-card .label{color:var(--offer-blue)}.offer h2{font-size:clamp(1.4rem,2.6vw,2rem);max-width:640px}.offer p:not(.label){margin-top:6px;font-size:.95rem;max-width:560px;color:#3b3946}
+.offer .btn,.offer-card .btn.solid{flex:none;white-space:nowrap;background:var(--accent);border-color:var(--accent);color:#fff}.offer .btn:hover,.offer-card .btn.solid:hover{background:var(--ink);border-color:var(--ink);color:#fff}
+@media (max-width:760px){.offer{flex-direction:column;align-items:flex-start}}
+.offer-pop{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:20px;background:rgba(16,13,18,.6);backdrop-filter:blur(4px);opacity:0;transition:opacity .3s}
+.offer-pop[hidden]{display:none}.offer-pop.open{opacity:1}
+.offer-card{position:relative;width:min(520px,100%);padding:clamp(30px,5vw,48px);border-radius:28px;color:var(--ink);outline:0;background:linear-gradient(color-mix(in srgb,var(--offer-blue) 20%,transparent),color-mix(in srgb,var(--offer-blue) 20%,transparent)),#fff;transform:translateY(24px) scale(.97);transition:transform .45s cubic-bezier(.2,.7,.1,1)}
+.offer-pop.open .offer-card{transform:none}
+.offer-card h2{font-size:clamp(1.9rem,5vw,2.8rem)}.offer-card>p:not(.label){margin-top:14px;color:#3b3946}
+.offer-x{position:absolute;top:14px;right:16px;width:38px;height:38px;border:0;border-radius:50%;background:rgba(16,13,18,.08);color:var(--ink);font-size:24px;line-height:1;cursor:pointer}.offer-x:hover{background:rgba(16,13,18,.16)}
+.offer-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.offer-card .offer-later{color:var(--ink);border-color:rgba(16,13,18,.3)}.offer-card .offer-later:hover{background:rgba(16,13,18,.06);border-color:var(--ink);color:var(--ink)}

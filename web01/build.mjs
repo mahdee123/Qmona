@@ -68,8 +68,13 @@ const contact = `<section class="contact-hero">
 const band = `<section class="cta dark">${head("Contact Us", "Have Any Project Idea?", "Tell us what you want to build and we will reply by email.")}
   <a class="band" href="/contact" aria-label="Start a project"><div>${"<span>Start a project</span><span>${EMAIL}</span>".replace("${EMAIL}", EMAIL).repeat(3)}</div></a></section>`;
 
+const OFFER_TITLE = "We’d like to build your website for free";
+const OFFER_TEXT = "Tell us about your business and what you need. We will get in touch to talk it through.";
+const offerBanner = `<section class="offer-wrap"><div class="offer reveal"><div><p class="label">A free offer</p><h2>${OFFER_TITLE}</h2><p>${OFFER_TEXT}</p></div><a class="btn solid" href="/contact">Get your free website</a></div></section>`;
+const offerPopup = `<div class="offer-pop" id="offer-pop" role="dialog" aria-modal="true" aria-labelledby="offer-title" hidden><div class="offer-card" tabindex="-1"><button class="offer-x" type="button" aria-label="Close">×</button><p class="label">A free offer</p><h2 id="offer-title">${OFFER_TITLE}</h2><p>${OFFER_TEXT}</p><div class="offer-actions"><a class="btn solid" href="/contact">Get your free website</a><button class="btn offer-later" type="button">Maybe later</button></div></div></div>`;
+
 const pages = {
-  index: ["Qmona — Design & Software Studio", hero + about + work(4) + services + process_ + blog(2) + faqs + band],
+  index: ["Qmona — Design & Software Studio", hero + offerBanner + about + work(4) + services + process_ + blog(2) + faqs + band],
   about: ["About — Qmona", about + process_ + band],
   services: ["Services — Qmona", services + process_ + faqs + band],
   projects: ["Projects — Qmona", work(0) + band],
@@ -99,6 +104,7 @@ for (const [name, [title, main]] of Object.entries(pages)) {
 <script src="/lenis.min.js" defer></script>
 <script src="/app.js" defer></script>
 <script src="/motion.js" defer></script>
+${name === "index" ? `<script src="/offer.js" defer></script>` : ""}
 <script src="/track.js" defer></script>
 <script src="https://go.repliqer.com/t/w/site.js" data-site="vghjPz3E6zoiyv0al5UtS-3_faNQ44ZW" data-cfasync="false" async></script>
 </head>
@@ -108,6 +114,7 @@ for (const [name, [title, main]] of Object.entries(pages)) {
   <button id="menu-btn" aria-expanded="false" aria-controls="menu" aria-label="Menu"><i></i><i></i></button></div>
 <nav id="menu"><ul>${links.map(([href, label]) => `<li><a href="${href}">${label}</a></li>`).join("")}</ul><div class="menu-foot"><a class="menu-mail" href="mailto:${EMAIL}">${EMAIL}</a><div id="socials"></div></div></nav>
 <main>${main}</main>
+${name === "index" ? offerPopup : ""}
 <footer class="wrap site-foot"><div class="foot-brand"><a class="logo" href="/" aria-label="Qmona home"><img class="l1" src="/logo-full.svg" alt="Qmona" width="360"></a>
 <p class="foot-lead">Stay connected with us</p>
 <form class="foot-form" id="foot-form"><input type="email" name="email" required placeholder="Enter your email…" aria-label="Your email"><button aria-label="Continue to the contact form">→</button></form></div>
