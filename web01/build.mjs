@@ -106,6 +106,7 @@ for (const [name, [title, main]] of Object.entries(pages)) {
 <script src="/motion.js" defer></script>
 ${name === "index" ? `<script src="/offer.js" defer></script>` : ""}
 <script src="/track.js" defer></script>
+<script src="/tag-manager.js" defer></script>
 <script src="https://go.repliqer.com/t/w/site.js" data-site="vghjPz3E6zoiyv0al5UtS-3_faNQ44ZW" data-cfasync="false" async></script>
 </head>
 <body class="p-${name}">

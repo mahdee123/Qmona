@@ -159,3 +159,9 @@ Owner to-do: enable Cloudflare "Add visitor location headers"; approve the priva
   Not verified: the live site in a browser, the count-up (no stats data locally), and the API-backed sections with real content.
 - Blog: the live API returns 0 published posts, so the Blog page shows no posts until one is published.
 Rollback: previous release `9cfd4a0`/`d3b1698` (checkout the commit and rebuild `web`).
+
+### 2026-12-30: Google Tag Manager on the public website (not deployed)
+- Added `web01/public/tag-manager.js` (container `GTM-N4PJFX3C`, Consent Mode: denied unless the visitor accepted in the cookie
+  banner) and one script line in `web01/build.mjs`; pages rebuilt. Other scripts unchanged.
+- Checked: syntax check, and the script line appears once on every page. Not verified: in a browser, or that Google receives data.
+- Next: deploy the `web` container, test with Tag Assistant, and update the Privacy page wording to mention Google Tag Manager.
